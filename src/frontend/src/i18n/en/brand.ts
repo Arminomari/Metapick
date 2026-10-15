@@ -715,4 +715,11 @@ export const brand: Record<string, string> = {
   'Brief uppdaterad': 'Brief updated',
   'kranar är öppna': 'taps are open',
   'Du är medlem — kranarna är dina': 'You are a member — the taps are yours',
+  'Skriv ett utkast med AI': 'Draft it with AI',
+  'AI:n kunde inte skriva briefen just nu. Försök igen om en stund.': 'The AI couldn\'t write the brief right now. Try again in a moment.',
+  'Vad vill du visa?': 'What do you want to show?',
+  't.ex. vår nya lunchmeny': 'e.g. our new lunch menu',
+  'Vad ska videon leda till?': 'What should the video lead to?',
+  'AI:n fyller i fälten nedan. Läs igenom och ändra innan du går vidare.': 'The AI fills in the fields below. Read them through and edit before you continue.',
+  'Skriv utkast': 'Write draft',
 };

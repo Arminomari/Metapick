@@ -41,7 +41,7 @@ const STEPS: Record<Role, string[]> = { Creator: ['Konto', 'Koppla plattform', '
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_RE = /^https?:\/\/\S+\.\S+$/;
 const DRAFT_KEY = 'vyrle-register-draft';
-const MAX_DOB = new Date(Date.now() - 13 * 365.25 * 86400000).toISOString().slice(0, 10);
+const MAX_DOB = new Date(Date.now() - 18 * 365.25 * 86400000).toISOString().slice(0, 10);
 const grid2: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 16, minWidth: 0 };
 const pane: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 17 };
 
@@ -83,7 +83,7 @@ function validateStep(label: string, f: Form, ctx: Ctx): Errors {
     if (f.bio.trim().length < 20) e.bio = t('Skriv minst 20 tecken i din bio — varumärken läser den först av allt');
     if (!f.selfieUrl) e.selfieUrl = t('Selfie krävs — den används för att verifiera att du är en riktig person.');
     if (f.profileTags.length === 0) e.profileTags = t('Välj minst en expertis-tagg');
-    if (f.dateOfBirth && f.dateOfBirth > MAX_DOB) e.dateOfBirth = t('Du måste vara minst 13 år.');
+    if (f.dateOfBirth && f.dateOfBirth > MAX_DOB) e.dateOfBirth = t('Du måste vara minst 18 år.');
   }
   if (label === 'Företag') {
     if (!f.companyName.trim()) e.companyName = t('Företagsnamn krävs');

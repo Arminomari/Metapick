@@ -1,3 +1,4 @@
+using CreatorPay.Application.Common;
 using CreatorPay.Application.DTOs;
 using CreatorPay.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -42,6 +43,9 @@ public class CreatorController : BaseController
     public IActionResult GetTikTokAuthUrl()
     {
         var url = _tiktok.GetAuthorizationUrl(GetUserId());
+        if (url == null)
+            return ToActionResult(Result<object>.Failure(new Error("TIKTOK_UNAVAILABLE",
+                "TikTok-kopplingen är inte aktiverad just nu. Försök igen senare eller kontakta support@vyrle.co.", 503)));
         return Ok(new { url });
     }
 

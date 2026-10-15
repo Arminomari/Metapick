@@ -11,12 +11,20 @@ public class AuthController : BaseController
 {
     private readonly IAuthService _auth;
     private readonly ISocialAuthService _social;
+    private readonly IEmailService _email;
 
-    public AuthController(IAuthService auth, ISocialAuthService social)
+    public AuthController(IAuthService auth, ISocialAuthService social, IEmailService email)
     {
         _auth = auth;
         _social = social;
+        _email = email;
     }
+
+    /// <summary>Whether transactional email is configured, so the UI never claims a mail was sent when it wasn't.</summary>
+    [HttpGet("email-status")]
+    [AllowAnonymous]
+    public IActionResult GetEmailStatus()
+        => Ok(Application.Common.ApiResponse<object>.Ok(new { enabled = _email.IsConfigured }));
 
     [HttpPost("register")]
     [AllowAnonymous]

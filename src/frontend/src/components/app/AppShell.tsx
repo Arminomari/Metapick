@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useActionCounts, useCreatorAssignments, useProfile, usePrUnreadCount, useUnreadChatCount } from '@/hooks/api';
 import { useUgcActionCount, useUgcCollabs } from '@/hooks/ugc';
 import { ToastProvider } from '@/components/vyrle/Toast';
+import { useEmailEnabled } from '@/components/auth/SocialButtons';
 import { Avatar, BottomSheet, ListRow, SheetMenu, TabBar, type TabItem } from '@/components/ds';
 
 function activeTab(path: string, rules: [string, string][], fallback: string): string {
@@ -27,22 +28,25 @@ const verifyWait = () => { try { const at = Number(localStorage.getItem('vyrle-v
 function EmailVerifyBanner() {
   const { data: prof } = useProfile();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState('');
   const [wait, setWait] = useState(verifyWait);
+  const emailEnabled = useEmailEnabled();
   const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem('vyrle-verify-hidden') === '1'; } catch { return false; } });
   useEffect(() => { if (wait <= 0) return; const id = window.setInterval(() => setWait(verifyWait()), 1000); return () => window.clearInterval(id); }, [wait]);
   if (!prof || prof.emailVerified || hidden) return null;
   const resend = async () => {
-    setBusy(true); setFailed(false);
-    try { await api.post('/auth/resend-verification', { email: prof.email }); try { localStorage.setItem('vyrle-verify-sent-at', String(Date.now())); } catch { /* private mode */ } setWait(VERIFY_COOLDOWN_S); } catch { setFailed(true); }
+    setBusy(true); setFailed('');
+    try { await api.post('/auth/resend-verification', { email: prof.email }); try { localStorage.setItem('vyrle-verify-sent-at', String(Date.now())); } catch { /* private mode */ } setWait(VERIFY_COOLDOWN_S); } catch (err: any) { setFailed(err?.response?.data?.error?.message || t('Kunde inte skicka just nu.')); }
     setBusy(false);
   };
   const hide = () => { try { sessionStorage.setItem('vyrle-verify-hidden', '1'); } catch { /* private mode */ } setHidden(true); };
   return (
     <div className="ds-banner" role="status">
       <span className="ds-grow">{t('Bekräfta din e-postadress')} · <strong>{prof.email}</strong>
-        {wait > 0 ? <> · {t('Skickat')} ({wait} s)</> : <> · <button type="button" className="ds-banner-link" onClick={resend} disabled={busy}>{busy ? t('Skickar…') : t('Skicka länken igen')}</button></>}
-        {failed && <> · {t('Kunde inte skicka just nu.')}</>}
+        {emailEnabled === false
+          ? <> · {t('Mejlutskick är inte aktiverat ännu. Kontakta support@vyrle.co så bekräftar vi din adress.')}</>
+          : wait > 0 ? <> · {t('Skickat')} ({wait} s)</> : <> · <button type="button" className="ds-banner-link" onClick={resend} disabled={busy}>{busy ? t('Skickar…') : t('Skicka länken igen')}</button></>}
+        {failed && <> · {failed}</>}
       </span>
       <button type="button" className="ds-banner-link" onClick={hide} aria-label={t('Dölj')}>×</button>
     </div>

@@ -173,7 +173,7 @@ Sektionen `Ugc` (alla valfria, defaults i `UgcSettings`):
 | `Storage__S3__Region` | Region för AWS (`eu-north-1`); för R2 räcker ServiceUrl | |
 | `Storage__S3__PublicBaseUrl` | Valfritt: publik CDN-domän i stället för presignerade URL:er | |
 | `Anthropic__ApiKey` | "Generera brief med AI" | console.anthropic.com |
-| `Anthropic__Model` | Valfritt, default `claude-opus-5` | |
+| `Anthropic__Model` | Valfritt, default `claude-opus-5-5` | |
 
 Utan nycklarna: admin ser gul status under **Beställ video → Översikt → Integrationer**, betalningar registreras
 med **Registrera betalning manuellt** på uppdraget, videos ligger på API-servern (ok för test, försvinner vid omstart).

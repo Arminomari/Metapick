@@ -281,6 +281,10 @@ public class AuthService : IAuthService
     //    hash, so every link expires in 1h and works exactly once ──────────
     public async Task<Result<bool>> RequestPasswordResetAsync(string email)
     {
+        // Saying "link sent" when no provider is configured would strand the
+        // user. The check is global, so it reveals nothing about the address.
+        if (!_email.IsConfigured) return Errors.EmailUnavailable;
+
         var user = await _users.Query()
             .FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant());
 
@@ -363,6 +367,8 @@ public class AuthService : IAuthService
 
     public async Task<Result<bool>> ResendVerificationEmailAsync(string email)
     {
+        if (!_email.IsConfigured) return Errors.EmailUnavailable;
+
         var user = await _users.Query()
             .FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant());
         // Always report success so the endpoint can't be used to probe emails.

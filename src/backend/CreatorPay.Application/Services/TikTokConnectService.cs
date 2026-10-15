@@ -69,8 +69,12 @@ public class TikTokConnectService : ITikTokConnectService
         _settings = settings;
     }
 
-    public string GetAuthorizationUrl(Guid userId)
+    public string? GetAuthorizationUrl(Guid userId)
     {
+        // Without a client key TikTok would show its own cryptic error page.
+        if (string.IsNullOrWhiteSpace(_settings.ClientKey) || _settings.ClientKey.StartsWith("SET-VIA"))
+            return null;
+
         var scopes = "user.info.profile,user.info.stats,video.list";
         var state = Convert.ToBase64String(userId.ToByteArray());
 
@@ -145,6 +149,10 @@ public class TikTokConnectService : ITikTokConnectService
             var existing = profile.TikTokAccount;
             if (existing != null)
             {
+                // Reconnecting the same TikTok account keeps its age: the view
+                // confidence score uses it, so a reconnect must not make a
+                // long-standing account look brand new.
+                if (existing.TikTokUserId != userInfo.OpenId) existing.ConnectedAt = DateTime.UtcNow;
                 existing.TikTokUserId = userInfo.OpenId;
                 existing.TikTokUsername = userInfo.Username;
                 existing.DisplayName = userInfo.DisplayName;
@@ -155,7 +163,6 @@ public class TikTokConnectService : ITikTokConnectService
                 existing.TokenExpiresAt = DateTime.UtcNow.AddSeconds(authResult.ExpiresIn);
                 existing.Scopes = authResult.Scope;
                 existing.IsActive = true;
-                existing.ConnectedAt = DateTime.UtcNow;
             }
             else
             {

@@ -40,6 +40,8 @@ public static class Errors
         new("ALREADY_APPLIED", "You have already applied to this campaign", 409);
     public static Error AlreadyReviewed =>
         new("ALREADY_REVIEWED", "This entity has already been reviewed", 409);
+    public static Error EmailUnavailable =>
+        new("EMAIL_UNAVAILABLE", "Vi kan inte skicka mejl just nu. Kontakta support@vyrle.co så hjälper vi dig.", 503);
     public static Error PayoutAlreadyRequested =>
         new("ALREADY_REQUESTED", "A payout request already exists for this calculation", 409);
 }

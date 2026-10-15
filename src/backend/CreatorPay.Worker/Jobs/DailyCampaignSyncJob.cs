@@ -30,6 +30,13 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
     private readonly INotificationService _notifications;
     private readonly IAuditService _audit;
     private readonly IRepository<CreatorSubmission> _submissions;
+    private readonly IRepository<FraudFlag> _fraudFlags;
+
+    // Growth is measured against the snapshot taken about a day earlier, and
+    // only once a video has a real audience: going from 300 to 3 000 views on
+    // day one is a normal launch, not fraud.
+    private const double SuspiciousDailyGrowth = 5.0;
+    private const long MinViewsForGrowthCheck = 2_000;
     // TikTok accounts whose follower count was refreshed in this run (one user/info call per account per run).
     private readonly HashSet<Guid> _refreshedAccounts = new();
 
@@ -46,7 +53,8 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
         IFraudService fraud,
         INotificationService notifications,
         IAuditService audit,
-        IRepository<CreatorSubmission> submissions)
+        IRepository<CreatorSubmission> submissions,
+        IRepository<FraudFlag> fraudFlags)
     {
         _logger = logger;
         _campaigns = campaigns;
@@ -61,6 +69,7 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
         _notifications = notifications;
         _audit = audit;
         _submissions = submissions;
+        _fraudFlags = fraudFlags;
     }
 
     public async Task ExecuteAsync()
@@ -297,6 +306,34 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
         // Step 4: Update metrics for all tracked posts
         long totalVerifiedViews = 0;
 
+        // A fraud verdict sticks until an admin resolves it. Without this the
+        // next 10-minute re-score would quietly put a flagged post back to
+        // Verified and its views would be paid.
+        var trackedIds = existingPosts.Select(p => p.Id).ToList();
+        var flagsForPosts = await _fraudFlags.Query()
+            .Where(f => f.EntityType == FraudEntityType.SocialPost && trackedIds.Contains(f.EntityId))
+            .Select(f => new { f.EntityId, f.Status, f.FlagType, f.CreatedAt })
+            .ToListAsync();
+        var blockedPostIds = flagsForPosts
+            .Where(f => f.Status is FraudStatus.Open or FraudStatus.UnderReview or FraudStatus.Resolved_Fraud)
+            .Select(f => f.EntityId)
+            .ToHashSet();
+        // Posts an admin cleared of a growth flag must not be re-flagged by the same spike.
+        var growthReviewedIds = flagsForPosts
+            .Where(f => f.FlagType == FraudType.SuspiciousViewGrowth)
+            .Select(f => f.EntityId)
+            .ToHashSet();
+
+        var dayAgo = DateTime.UtcNow.AddHours(-24);
+        var baselineSnapshots = await _snapshots.Query()
+            .Where(s => trackedIds.Contains(s.SocialPostId)
+                && s.CreatedAt <= dayAgo && s.CreatedAt > dayAgo.AddHours(-6))
+            .Select(s => new { s.SocialPostId, s.ViewCount, s.CreatedAt })
+            .ToListAsync();
+        var viewsDayAgo = baselineSnapshots
+            .GroupBy(s => s.SocialPostId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.CreatedAt).First().ViewCount);
+
         foreach (var post in existingPosts)
         {
             var video = videos.FirstOrDefault(v => v.Id == post.TikTokVideoId);
@@ -320,7 +357,6 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
             }
 
             // Step 4: Create metric snapshot
-            var previousViews = post.LatestViewCount;
             var snapshot = new SocialPostMetricSnapshot
             {
                 SocialPostId = post.Id,
@@ -340,18 +376,26 @@ public class DailyCampaignSyncJob : ICampaignSyncTrigger
             post.LatestShareCount = video.ShareCount;
             post.MetricsUpdatedAt = DateTime.UtcNow;
 
-            // Step 5: Fraud check – if views increased > 500% in 24h
-            if (previousViews > 0)
+            if (blockedPostIds.Contains(post.Id))
             {
-                var growthRate = (double)(video.ViewCount - previousViews) / previousViews;
-                if (growthRate > 5.0)
+                post.VerificationStatus = VerificationStatus.Failed;
+                continue;
+            }
+
+            // Step 5: Fraud check – if views increased > 500% in 24h
+            if (viewsDayAgo.TryGetValue(post.Id, out var baseViews)
+                && baseViews >= MinViewsForGrowthCheck
+                && !growthReviewedIds.Contains(post.Id))
+            {
+                var growthRate = (double)(video.ViewCount - baseViews) / baseViews;
+                if (growthRate > SuspiciousDailyGrowth)
                 {
                     _logger.LogWarning("Suspicious growth for post {PostId}: {Rate:P0}", post.TikTokVideoId, growthRate);
                     try
                     {
                         await _fraud.CreateFraudFlagAsync(new CreateFraudFlagRequest(
                             "SocialPost", post.Id, "SuspiciousViewGrowth", "High",
-                            $"Views ökade med {growthRate:P0} på 24h (från {previousViews} till {video.ViewCount})"));
+                            $"Views ökade med {growthRate:P0} på 24h (från {baseViews} till {video.ViewCount})"));
                     }
                     catch (Exception ex)
                     {

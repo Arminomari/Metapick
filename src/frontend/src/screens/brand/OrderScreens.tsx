@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { t } from '@/lib/i18n';
 import { formatDate, formatNumber, money } from '@/lib/utils';
 import { useBrandProfile, useCreatorPublicProfile } from '@/hooks/api';
-import { useUgcBrandCampaign, useSaveUgcCampaign, useUgcCampaignAction, useUgcCampaignApplications, useUgcApplicationDecision, useUgcDirectInvite, formatOre, kronorToOre, oreToKronor, COMPENSATION_LABEL, RIGHTS_LABEL, RIGHTS_HINT, UGC_CATEGORIES, UGC_REGIONS, apiError, useUgcSettings, type UgcBrief, type UpsertUgcCampaign, type UgcApplication } from '@/hooks/ugc';
+import { useUgcBrandCampaign, useSaveUgcCampaign, useUgcCampaignAction, useUgcCampaignApplications, useUgcApplicationDecision, useUgcDirectInvite, formatOre, kronorToOre, oreToKronor, COMPENSATION_LABEL, RIGHTS_LABEL, RIGHTS_HINT, UGC_CATEGORIES, UGC_REGIONS, apiError, useUgcSettings, useGenerateUgcBrief, type UgcBrief, type UpsertUgcCampaign, type UgcApplication } from '@/hooks/ugc';
 import { useToast } from '@/components/vyrle/Toast';
 import { Avatar, Badge, BottomSheet, Button, Card, Field, List, ListRow, Page, PageHead, Section, SkeletonList, StatRow, StatTile, StickyAction, EmptyState } from '@/components/ds';
 import { MoreMenu } from '@/components/app/common';
@@ -99,6 +99,36 @@ export function BrandOrderDetailScreen() {
 /* ── Order form: new / edit / direct invite ───────────────── */
 const STEPS = ['Brief', 'Ersättning', 'Creators', 'Granska'];
 
+/** Optional AI draft of the brief. Only shown when the server has an AI key; the brand edits the draft before anything is sent. */
+function AiBriefHelper({ onDraft }: { onDraft: (b: UgcBrief) => void }) {
+  const { data: settings } = useUgcSettings();
+  const generate = useGenerateUgcBrief();
+  const [open, setOpen] = useState(false);
+  const [goal, setGoal] = useState('');
+  const [product, setProduct] = useState('');
+  const [error, setError] = useState('');
+  if (!settings?.aiBriefEnabled) return null;
+  if (!open) return <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>{t('Skriv ett utkast med AI')}</Button>;
+  const run = async () => {
+    setError('');
+    try { onDraft(await generate.mutateAsync({ goal: goal.trim() || undefined, productOrService: product.trim() || undefined })); setOpen(false); }
+    catch (e) { setError(apiError(e, t('AI:n kunde inte skriva briefen just nu. Försök igen om en stund.'))); }
+  };
+  return (
+    <div className="ds-stack" style={{ gap: 8 }}>
+      <Field label={t('Vad vill du visa?')}><input value={product} onChange={(e) => setProduct(e.target.value)} placeholder={t('t.ex. vår nya lunchmeny')} /></Field>
+      <Field label={t('Vad ska videon leda till?')}><input value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t('t.ex. fler lunchgäster på vardagar')} /></Field>
+      <p className="ds-caption ds-muted">{t('AI:n fyller i fälten nedan. Läs igenom och ändra innan du går vidare.')}</p>
+      {error && <p className="ds-field-error" role="alert">{error}</p>}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button size="sm" onClick={run} loading={generate.isPending}>{t('Skriv utkast')}</Button>
+        <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>{t('Avbryt')}</Button>
+      </div>
+      <div className="ds-divider" />
+    </div>
+  );
+}
+
 export function BrandOrderFormScreen() {
   const { id } = useParams<{ id?: string }>();
   const [params] = useSearchParams();
@@ -174,6 +204,7 @@ export function BrandOrderFormScreen() {
       {cur === 'Brief' && (
         <Card>
           <div className="ds-stack" style={{ gap: 12 }}>
+            <AiBriefHelper onDraft={(b) => { setForm((f) => ({ ...f, brief: { ...b, extraNotes: b.extraNotes ?? '' }, briefGeneratedByAi: true })); clearErr('goal', 'format', 'lengthSeconds', 'videoCount', 'callToAction'); }} />
             <Field label={t('Titel')} error={errors.title}><input value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder={t('t.ex. Lunchdeal-video för TikTok')} maxLength={200} /></Field>
             <Field label={t('Mål')} error={errors.goal}><textarea rows={2} value={form.brief.goal} onChange={(e) => setBrief({ goal: e.target.value })} placeholder={t('Vad ska videon åstadkomma?')} /></Field>
             <Field label={t('Format')} error={errors.format}><input value={form.brief.format} onChange={(e) => setBrief({ format: e.target.value })} /></Field>

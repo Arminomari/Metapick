@@ -49,7 +49,7 @@ public record GenerateUgcBriefRequest(string? Goal, string? ProductOrService, st
 
 // ── Application (bid) ──────────────────────────────────────────────
 /// <summary>Non-secret marketplace settings the client needs to explain prices and deadlines.</summary>
-public record UgcPublicSettingsDto(decimal FeePercent, int AutoApproveDays, int RevisionDeadlineDays, int MaxRevisions);
+public record UgcPublicSettingsDto(decimal FeePercent, int AutoApproveDays, int RevisionDeadlineDays, int MaxRevisions, bool AiBriefEnabled = false);
 
 public record UgcApplicationDto(
     Guid Id, Guid CampaignId, string CampaignTitle,

@@ -10,6 +10,17 @@ import {
 interface ProviderInfo { enabled: boolean; clientId: string | null }
 interface ProvidersDto { google: ProviderInfo; apple: ProviderInfo; facebook: ProviderInfo }
 
+/** Whether the API can send email; until it can, no screen may claim a mail was sent. */
+export function useEmailEnabled() {
+  const { data } = useQuery({
+    queryKey: ['email-status'],
+    queryFn: async () => (await api.get<{ data: { enabled: boolean } }>('/auth/email-status')).data.data.enabled,
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+  return data;
+}
+
 export function useSocialProviders() {
   return useQuery({
     queryKey: ['social-providers'],
