@@ -1,5 +1,6 @@
 import React from 'react';
 import { FEATURES } from '@/lib/features';
+import { isNativeApp } from '@/lib/native';
 import { Navigate, Route, BrowserRouter as Router, Routes, useLocation, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { VersionGuard } from '@/lib/versionGuard';
@@ -109,7 +110,8 @@ export default function App() {
         <VersionGuard />
         <Routes>
           {/* Public landing — the VYRLE marketing site */}
-          <Route path="/" element={<VyrleFrame src="/vyrle.html" title="VYRLE" />} />
+          {/* The app has no marketing page: straight to sign-in, or home if signed in. */}
+          <Route path="/" element={isNativeApp ? <GuestOnly><Navigate to="/login" replace /></GuestOnly> : <VyrleFrame src="/vyrle.html" title="VYRLE" />} />
           <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

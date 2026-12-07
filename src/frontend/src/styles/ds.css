@@ -531,3 +531,16 @@ button.ds-tag { border: none; font: inherit; cursor: pointer; min-height: 32px; 
 .ds-timeline-label { font-size: var(--ds-body); font-weight: 600; color: var(--ds-ink); overflow-wrap: anywhere; }
 .ds-timeline-item:not(.done):not(.current):not(.stopped) .ds-timeline-label { color: var(--ds-ink-2); font-weight: 500; }
 .ds-timeline-hint { font-size: var(--ds-caption); color: var(--ds-ink-2); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* ── Inside the iOS app (html.is-native-app, set by lib/native.ts) ─────────
+   The WebView runs edge to edge under the status bar: push content below it
+   and keep a solid strip there so scrolled content never sits behind the clock.
+   No tap flash, no long-press callout or text selection on controls. */
+html.is-native-app { -webkit-tap-highlight-color: transparent; }
+html.is-native-app body { padding-top: env(safe-area-inset-top); overscroll-behavior-y: none; }
+html.is-native-app body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+  background: var(--ds-bg, #F4F4F6); z-index: 300; pointer-events: none;
+}
+html.is-native-app .ds-sheet { max-height: calc(100dvh - 48px - env(safe-area-inset-top)); }
+html.is-native-app :is(button, a, .ds-btn, .ds-tab, .ds-iconbtn, img) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

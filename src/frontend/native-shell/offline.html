@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vyrle</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F4F4F6; color: #111114; font-family: -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+    main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; box-sizing: border-box; text-align: center; }
+    .mark { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; letter-spacing: .18em; margin-bottom: 28px; }
+    h1 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+    p { font-size: 15px; line-height: 1.45; color: #5F5F68; margin: 0 0 28px; max-width: 300px; }
+    button { appearance: none; border: 0; border-radius: 12px; background: #111114; color: #fff; font: inherit; font-size: 16px; font-weight: 600; padding: 14px 28px; min-width: 200px; }
+    button:active { opacity: .8; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">VYRLE</div>
+    <h1 id="h">Ingen anslutning</h1>
+    <p id="p">Vyrle behöver internet. Kontrollera wifi eller mobildata och försök igen.</p>
+    <button id="b" type="button">Försök igen</button>
+  </main>
+  <script>
+    if ((navigator.language || '').slice(0, 2) !== 'sv') {
+      document.documentElement.lang = 'en';
+      document.getElementById('h').textContent = 'No connection';
+      document.getElementById('p').textContent = 'Vyrle needs the internet. Check wifi or mobile data and try again.';
+      document.getElementById('b').textContent = 'Try again';
+    }
+    try { window.Capacitor.Plugins.SplashScreen.hide(); } catch (e) { /* not in the app */ }
+    var retry = function () { location.replace('https://www.vyrle.co/'); };
+    document.getElementById('b').addEventListener('click', retry);
+    window.addEventListener('online', retry);
+  </script>
+</body>
+</html>
