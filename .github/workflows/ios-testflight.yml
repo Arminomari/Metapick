@@ -12,9 +12,6 @@ name: iOS TestFlight
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/ios-app]
-    paths: ['src/frontend/ios/**', 'src/frontend/capacitor.config.ts', 'src/frontend/package*.json', '.github/workflows/ios-testflight.yml']
 
 concurrency:
   group: ios-testflight

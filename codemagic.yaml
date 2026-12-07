@@ -1,0 +1,74 @@
+# Codemagic: builds the Vyrle iOS app and uploads it to TestFlight.
+# Start it from codemagic.io -> Vyrle app -> Start new build -> workflow "iOS TestFlight".
+#
+# Needs an environment variable group named "appstore" (App settings ->
+# Environment variables) with, all marked Secure:
+#   APPLE_TEAM_ID   XQZ68533H2
+#   ASC_KEY_ID      App Store Connect API key ID
+#   ASC_ISSUER_ID   App Store Connect API issuer ID
+#   ASC_KEY_P8      full text of AuthKey_XXXX.p8, BEGIN/END lines included
+# Signing uses Apple's cloud-managed distribution certificate through that
+# Admin key, so no certificate or profile is stored anywhere.
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      groups:
+        - appstore
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install
+        working_directory: src/frontend
+        script: npm ci
+
+      - name: Sync native project
+        working_directory: src/frontend
+        script: npx cap sync ios
+
+      - name: Archive
+        working_directory: src/frontend
+        script: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/Vyrle.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO
+          test -d "$CM_BUILD_DIR/Vyrle.xcarchive"
+
+      - name: Sign and upload to TestFlight
+        script: |
+          set -euo pipefail
+          KEY="$CM_BUILD_DIR/AuthKey.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          cat > "$CM_BUILD_DIR/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$CM_BUILD_DIR/Vyrle.xcarchive" \
+            -exportOptionsPlist "$CM_BUILD_DIR/ExportOptions.plist" \
+            -exportPath "$CM_BUILD_DIR/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Build $BUILD_NUMBER uploaded. It appears in App Store Connect -> TestFlight after processing (5-15 min)."
