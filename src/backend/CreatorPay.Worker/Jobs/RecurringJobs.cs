@@ -109,7 +109,9 @@ public class TokenRefreshJob
     public async Task ExecuteAsync()
     {
         var expiringSoon = await _accounts.Query()
-            .Where(a => a.TokenExpiresAt < DateTime.UtcNow.AddHours(12) && a.RefreshTokenEncrypted != null)
+            // Disconnected accounts keep an empty token; refreshing them only fails.
+            .Where(a => a.IsActive && a.TokenExpiresAt < DateTime.UtcNow.AddHours(12)
+                && a.RefreshTokenEncrypted != null && a.RefreshTokenEncrypted != "")
             .ToListAsync();
 
         _logger.LogInformation("TokenRefreshJob: {Count} tokens to refresh", expiringSoon.Count);
@@ -186,7 +188,6 @@ public class FraudDetectionJob
         // Posts with >10k views but < 0.1% like ratio
         var suspicious = await _posts.Query()
             .Where(p => p.LatestViewCount > 10000
-                && p.LatestLikeCount > 0
                 && (double)p.LatestLikeCount / p.LatestViewCount < 0.001
                 && p.VerificationStatus != VerificationStatus.Failed)
             .ToListAsync();

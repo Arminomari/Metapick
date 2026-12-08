@@ -213,7 +213,8 @@ public interface ITrackingLinkService
 
 public interface ITikTokConnectService
 {
-    string GetAuthorizationUrl(Guid userId);
+    /// <summary>Null when TikTok is not configured.</summary>
+    string? GetAuthorizationUrl(Guid userId);
     Task<Result<TikTokConnectResult>> HandleCallbackAsync(Guid userId, string code);
     Task<Result<TikTokConnectionStatus>> GetConnectionStatusAsync(Guid userId);
     Task<Result<bool>> DisconnectAsync(Guid userId);

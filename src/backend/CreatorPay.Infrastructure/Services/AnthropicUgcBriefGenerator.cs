@@ -29,7 +29,7 @@ public sealed class AnthropicUgcBriefGenerator : IUgcBriefGenerator
     public AnthropicUgcBriefGenerator(IConfiguration config, ILogger<AnthropicUgcBriefGenerator> logger)
     {
         _client = new AnthropicClient { ApiKey = config["Anthropic:ApiKey"] };
-        _model = config["Anthropic:Model"] ?? "claude-opus-5";
+        _model = config["Anthropic:Model"] ?? "claude-opus-5-5";
         _logger = logger;
     }
 

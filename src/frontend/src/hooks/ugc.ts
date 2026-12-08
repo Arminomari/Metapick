@@ -288,7 +288,7 @@ export function useUgcAdminMarkFunded() {
 }
 
 /** Non-secret marketplace settings: the fee percent and deadlines the forms explain. */
-export interface UgcPublicSettings { feePercent: number; autoApproveDays: number; revisionDeadlineDays: number; maxRevisions: number }
+export interface UgcPublicSettings { feePercent: number; autoApproveDays: number; revisionDeadlineDays: number; maxRevisions: number; aiBriefEnabled?: boolean }
 export const useUgcSettings = () => useQuery({
   queryKey: ['ugc-settings'],
   queryFn: async () => (await api.get<ApiResponse<UgcPublicSettings>>('/ugc/settings')).data.data,

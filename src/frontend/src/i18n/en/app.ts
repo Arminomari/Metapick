@@ -462,7 +462,7 @@ export const app: Record<string, string> = {
   'TikTok delar ingen e-postadress, så vi behöver din för kvitton och utbetalningar.': 'TikTok does not share an email address, so we need yours for receipts and payouts.',
   'Ange ditt TikTok-användarnamn, eller koppla kontot direkt med knappen ovan.': 'Enter your TikTok username, or connect the account directly with the button above.',
   'Ange en fullständig adress som börjar med https://': 'Enter a full address starting with https://',
-  'Du måste vara minst 13 år.': 'You must be at least 13 years old.',
+  'Du måste vara minst 18 år.': 'You must be at least 18 years old.',
   'Kontrollsiffran stämmer inte — kontrollera numret.': 'The check digit does not match — check the number.',
   'Kontrolleras mot momsregistret (VIES). Krävs för att gå live.': 'Checked against the VAT register (VIES). Required to go live.',
   'TikTok-kontot är kopplat.': 'The TikTok account is connected.',
@@ -573,4 +573,6 @@ export const app: Record<string, string> = {
   'Startdatumet kan inte vara bakåt i tiden. Välj idag eller senare.': 'The start date cannot be in the past. Pick today or later.',
   'Kampanjen är inskickad för granskning.': 'The campaign has been submitted for review.',
   'Kampanjen sparades som utkast': 'The campaign was saved as a draft',
+  'Mejlutskick är inte aktiverat ännu. Kontakta support@vyrle.co så bekräftar vi din adress.': 'Email sending isn\'t switched on yet. Contact support@vyrle.co and we\'ll confirm your address.',
+  'Vi kan inte skicka bekräftelsemejl just nu. Vi hör av oss när du kan bekräfta din adress. Frågor: support@vyrle.co.': 'We can\'t send confirmation emails right now. We\'ll let you know when you can confirm your address. Questions: support@vyrle.co.',
 };

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { t } from '@/lib/i18n';
+import { isNativeApp } from '@/lib/native';
 import {
   appleSignIn, facebookSignIn, initGoogle, renderGoogleButton,
   type SocialTokenResult,
@@ -9,6 +10,17 @@ import {
 
 interface ProviderInfo { enabled: boolean; clientId: string | null }
 interface ProvidersDto { google: ProviderInfo; apple: ProviderInfo; facebook: ProviderInfo }
+
+/** Whether the API can send email; until it can, no screen may claim a mail was sent. */
+export function useEmailEnabled() {
+  const { data } = useQuery({
+    queryKey: ['email-status'],
+    queryFn: async () => (await api.get<{ data: { enabled: boolean } }>('/auth/email-status')).data.data.enabled,
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+  return data;
+}
 
 export function useSocialProviders() {
   return useQuery({
@@ -30,7 +42,13 @@ export function SocialButtons({ onToken, disabled }: {
   onToken: (result: SocialTokenResult) => void | Promise<void>;
   disabled?: boolean;
 }) {
-  const { data: providers } = useSocialProviders();
+  const { data: remote } = useSocialProviders();
+  // Google, Apple and Facebook sign in through popups, which the iOS WebView does
+  // not open (Google refuses embedded views outright). In the app only TikTok,
+  // a full-page redirect, is offered until native sign-in is wired.
+  const providers = remote && isNativeApp
+    ? { google: { ...remote.google, enabled: false }, apple: { ...remote.apple, enabled: false }, facebook: { ...remote.facebook, enabled: false } }
+    : remote;
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const googleHost = useRef<HTMLDivElement>(null);

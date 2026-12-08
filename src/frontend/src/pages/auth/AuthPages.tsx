@@ -5,8 +5,9 @@ import { useLogin } from '@/hooks/api';
 import { useAuthStore } from '@/stores/authStore';
 import { postLoginPath, takeSessionExpired } from '@/lib/session';
 import { useTitle } from '@/lib/title';
+import { isNativeApp } from '@/lib/native';
 import api from '@/lib/api';
-import { SocialButtons } from '@/components/auth/SocialButtons';
+import { SocialButtons, useEmailEnabled } from '@/components/auth/SocialButtons';
 import {
   stashSocialSignup,
   type PendingSocialSignup, type SocialTokenResult,
@@ -64,6 +65,11 @@ export function AuthShell({ children, wide, className }: { children: ReactNode; 
         </aside>
 
         <main className="auth-main" style={{ position: 'relative' }}>
+          {isNativeApp && (
+            <Link to="/" className="auth-native-back" aria-label={t('Tillbaka')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </Link>
+          )}
           <div style={{ position: 'absolute', top: 16, right: 18, zIndex: 5 }}><LangSwitcher /></div>
           <div className={`card${wide ? ' auth-card-lg' : ''}${className ? ` ${className}` : ''}`}>
             <div className="auth-lockup"><Star fill="#0B0F17" /> VYRLE</div>
@@ -180,6 +186,7 @@ export function LoginPage() {
 /* ───────────────────────── Pending ───────────────────────── */
 export function PendingApprovalPage({ email, tikTokLinked }: { email?: string; tikTokLinked?: boolean }) {
   const navigate = useNavigate();
+  const emailEnabled = useEmailEnabled();
   return (
     <AuthShell>
       <div style={{ textAlign: 'center' }}>
@@ -188,7 +195,9 @@ export function PendingApprovalPage({ email, tikTokLinked }: { email?: string; t
         <p className="auth-sub" style={{ maxWidth: 360, margin: '8px auto 0' }}>{t('Tack för att du går med i VYRLE. Vi granskar din profil nu och hör av oss så snart du är godkänd, oftast inom 1 till 2 arbetsdagar.')}</p>
         <div style={{ background: 'rgba(255,227,211,.45)', border: '1px solid rgba(241,168,143,.4)', borderRadius: 14, padding: 14, margin: '20px 0 10px', fontSize: 12.5, color: '#7a4a30', textAlign: 'left', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <span style={{ lineHeight: 1.55 }}>
-            {t('Vi har skickat ett bekräftelsemejl till')} {email ? <strong>{email}</strong> : t('din e-postadress')} — {t('klicka på länken i mejlet för att verifiera din adress. Hittar du det inte? Kolla skräpposten.')}
+            {emailEnabled === false
+              ? t('Vi kan inte skicka bekräftelsemejl just nu. Vi hör av oss när du kan bekräfta din adress. Frågor: support@vyrle.co.')
+              : <>{t('Vi har skickat ett bekräftelsemejl till')} {email ? <strong>{email}</strong> : t('din e-postadress')} — {t('klicka på länken i mejlet för att verifiera din adress. Hittar du det inte? Kolla skräpposten.')}</>}
           </span>
         </div>
         <div style={{ background: 'rgba(237,225,255,.35)', border: '1px solid rgba(157,139,196,.2)', borderRadius: 14, padding: 14, margin: '0 0 10px', fontSize: 12.5, color: 'var(--muted)' }}>
@@ -228,7 +237,7 @@ export function ForgotPasswordPage() {
     e.preventDefault();
     setBusy(true); setError('');
     try { await api.post('/auth/forgot-password', { email: email.trim() }); setSent(true); }
-    catch { setError(t('Något gick fel. Försök igen om en stund.')); }
+    catch (err: any) { setError(extractApiError(err, t('Något gick fel. Försök igen om en stund.'))); }
     finally { setBusy(false); }
   };
 

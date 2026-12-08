@@ -7,7 +7,7 @@ namespace CreatorPay.Application.Validators;
 public static class DobRules
 {
     public static bool Reasonable(DateOnly? d) =>
-        d == null || (d <= DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-13))
+        d == null || (d <= DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-18))
                    && d >= new DateOnly(1900, 1, 1));
 }
 
@@ -16,7 +16,7 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
     public RegisterRequestValidator()
     {
         RuleFor(x => x.DateOfBirth).Must(DobRules.Reasonable)
-            .WithMessage("Ange ett rimligt födelsedatum — du måste vara minst 13 år.");
+            .WithMessage("Ange ett rimligt födelsedatum — du måste vara minst 18 år, som i våra villkor.");
         RuleFor(x => x.SelfieUrl).NotEmpty()
             .When(x => string.Equals(x.Role, "Creator", StringComparison.OrdinalIgnoreCase))
             .WithMessage("Selfie krävs för creators — den används för identitetsverifiering.");

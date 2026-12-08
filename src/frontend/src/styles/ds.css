@@ -531,3 +531,61 @@ button.ds-tag { border: none; font: inherit; cursor: pointer; min-height: 32px; 
 .ds-timeline-label { font-size: var(--ds-body); font-weight: 600; color: var(--ds-ink); overflow-wrap: anywhere; }
 .ds-timeline-item:not(.done):not(.current):not(.stopped) .ds-timeline-label { color: var(--ds-ink-2); font-weight: 500; }
 .ds-timeline-hint { font-size: var(--ds-caption); color: var(--ds-ink-2); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* ── Inside the iOS app (html.is-native-app, set by lib/native.ts) ─────────
+   The WebView runs edge to edge under the status bar: push content below it
+   and keep a solid strip there so scrolled content never sits behind the clock.
+   No tap flash, no long-press callout or text selection on controls. */
+html.is-native-app { -webkit-tap-highlight-color: transparent; }
+html.is-native-app body { padding-top: env(safe-area-inset-top); overscroll-behavior-y: none; }
+html.is-native-app body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+  background: var(--ds-bg, #F4F4F6); z-index: 300; pointer-events: none;
+}
+html.is-native-app .ds-sheet { max-height: calc(100dvh - 48px - env(safe-area-inset-top)); }
+html.is-native-app :is(button, a, .ds-btn, .ds-tab, .ds-iconbtn, img) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html.is-native-app { touch-action: manipulation; }
+
+/* Sign-in/up in the app: full screen like a native form, not a card floating on
+   a gradient. A back chevron (AuthShell) returns to the welcome screen. */
+html.is-native-app:has(.auth-split) body::before { background: #FFFBF8; }
+html.is-native-app .vy-app .auth-split { background: #FFFBF8; min-height: calc(100dvh - env(safe-area-inset-top)); }
+html.is-native-app .vy-app .auth-main { align-items: flex-start; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); }
+html.is-native-app .vy-app .auth-main .card { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 64px 4px 0; max-width: 520px; }
+html.is-native-app .vy-app .auth-lockup { display: none; }
+html.is-native-app .vy-app .auth-title { font-size: 32px; }
+html.is-native-app .vy-app .auth-native-back {
+  position: absolute; top: 10px; left: 8px; z-index: 5; width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; color: #0B0F17;
+}
+html.is-native-app .vy-app .auth-native-back:active { background: rgba(11,15,23,.06); }
+html.is-native-app .vy-app .auth-form :is(input, select, textarea) { font-size: 16px; }
+
+/* Welcome screen (app only, "/" when signed out): the brand panel, full bleed. */
+html.is-native-app:has(.vy-welcome) body::before { display: none; }
+.vy-welcome {
+  position: fixed; inset: 0; z-index: 400; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; color: #FFF4EC;
+  padding: calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 20px);
+  background:
+    radial-gradient(520px 380px at 90% 8%, rgba(241,168,143,.5), transparent 60%),
+    radial-gradient(420px 320px at 100% 110%, rgba(237,225,255,.35), transparent 58%),
+    linear-gradient(160deg, #090C12 0%, #141A25 48%, #3a3540 80%, #B98A74 118%);
+}
+.vy-welcome-glow { position: absolute; left: 50%; top: 34%; width: 420px; height: 420px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,216,199,.35), transparent 62%); z-index: -1; }
+.vy-welcome-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.vy-welcome-lockup { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 20px; letter-spacing: -.04em; }
+.vy-welcome-star { width: 168px; height: 168px; margin: 7vh auto 0; filter: drop-shadow(0 0 40px rgba(255,216,199,.65)); animation: vyWelcomeTwinkle 7s ease-in-out infinite; }
+@keyframes vyWelcomeTwinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.05) rotate(45deg); } }
+.vy-welcome-mid { margin-top: auto; }
+.vy-welcome-mid h1 { color: #FFF4EC; font-size: 36px; line-height: 1.02; font-weight: 600; letter-spacing: -.04em; margin: 0; }
+.vy-welcome-mid h1 em { font-style: normal; background: linear-gradient(108deg, #FFD8C7 10%, #F1A88F 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vy-welcome-props { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.vy-welcome-props li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: rgba(255,244,236,.82); }
+.vy-welcome-props svg { flex: 0 0 18px; margin-top: 2px; color: #F1A88F; }
+.vy-welcome-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 32px; }
+.vy-welcome-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 27px; font-size: 17px; font-weight: 600; text-decoration: none; transition: transform .12s ease, opacity .12s ease; }
+.vy-welcome-btn:active { transform: scale(.98); opacity: .9; }
+.vy-welcome-btn--primary { background: linear-gradient(135deg, #FFD8C7, #F1A88F); color: #2a140c; }
+.vy-welcome-btn--ghost { color: #FFF4EC; border: 1px solid rgba(255,244,236,.32); }
+@media (prefers-reduced-motion: reduce) { .vy-welcome-star { animation: none; } }

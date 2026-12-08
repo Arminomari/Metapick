@@ -127,12 +127,17 @@ public class UgcAdminController : BaseController
 public class UgcSettingsController : BaseController
 {
     private readonly CreatorPay.Application.Ugc.UgcSettings _settings;
-    public UgcSettingsController(CreatorPay.Application.Ugc.UgcSettings settings) => _settings = settings;
+    private readonly CreatorPay.Application.Ugc.IUgcBriefGenerator _brief;
+    public UgcSettingsController(CreatorPay.Application.Ugc.UgcSettings settings, CreatorPay.Application.Ugc.IUgcBriefGenerator brief)
+    {
+        _settings = settings;
+        _brief = brief;
+    }
 
     /// <summary>Avgift och tidsfönster som gäller för videouppdrag</summary>
     [HttpGet]
     public IActionResult Get() => Ok(CreatorPay.Application.Common.ApiResponse<CreatorPay.Application.Ugc.UgcPublicSettingsDto>.Ok(
-        new CreatorPay.Application.Ugc.UgcPublicSettingsDto(_settings.PlatformFeePercent, _settings.AutoApproveDays, _settings.RevisionDeadlineDays, _settings.MaxRevisions)));
+        new CreatorPay.Application.Ugc.UgcPublicSettingsDto(_settings.PlatformFeePercent, _settings.AutoApproveDays, _settings.RevisionDeadlineDays, _settings.MaxRevisions, _brief.IsConfigured)));
 }
 
 [Route("api/ugc/collabs")]
