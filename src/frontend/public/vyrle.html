@@ -771,6 +771,32 @@ section{position:relative}
 }
 </style>
 <style>/* a11y: AA contrast for eyebrow labels and the VS orb on light sections */.sec:not(.dark) .eyebrow{color:#8E4A2E}.shift-mid .vs-orb{color:#0B0F17}</style>
+<style id="mobile-compact">
+/* Phones: rows you swipe instead of stacks you scroll past. The testimonial
+   reels and the four steps were each a full screen tall; side by side they
+   keep the page short and still show there is more (the next card peeks in). */
+@media(max-width:560px){
+  .quote-grid,.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -22px;padding:4px 22px 18px;scroll-padding:0 22px;max-width:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .quote-grid::-webkit-scrollbar,.steps::-webkit-scrollbar{display:none}
+  .quote-grid>.vreel{flex:0 0 74%;scroll-snap-align:start}
+  .steps>.step{flex:0 0 90%;scroll-snap-align:start;margin-bottom:0}
+  /* cards off to the side never cross the viewport, so they must not wait for the reveal */
+  .quote-grid.reveal,.steps.reveal,.quote-grid .reveal,.steps .reveal{opacity:1;transform:none}
+  .quote-grid .qr{color:var(--ink-2)}
+  .quote-grid:focus-visible,.steps:focus-visible{outline:2px solid var(--peach-deep);outline-offset:-2px;border-radius:16px}
+  .metric-grid{gap:12px}
+  .metric-grid .col-3{grid-column:span 6;padding:18px}
+  .metric-grid .col-3 .mc-desc{display:none}
+  .foot-top{grid-template-columns:1fr 1fr;gap:28px}.foot-brand{grid-column:span 2}
+  /* the step mockups were sized for a 300px column; give them room on a card */
+  .steps .step-in{padding:20px 14px}
+  .steps .smock{padding:8px}
+  .steps .sm-card{padding:9px 10px;gap:8px}
+  .steps .sm-card>div{min-width:0}
+  .steps .sm-label,.steps .sm-mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .steps .sm-chip{padding:5px 8px;font-size:11px;gap:5px}
+}
+</style>
 </head>
 <body>
 
@@ -1036,7 +1062,7 @@ section{position:relative}
 
     <!-- creators flow -->
     <div class="dual-panel show" data-panel="creators">
-      <div class="steps reveal reveal-d2">
+      <div class="steps reveal reveal-d2" tabindex="0" role="region" aria-label="Steps, swipe for the next one">
 
         <div class="step">
           <div class="step-frame">
@@ -1104,7 +1130,7 @@ section{position:relative}
 
     <!-- brands flow -->
     <div class="dual-panel" data-panel="brands">
-      <div class="steps reveal reveal-d2">
+      <div class="steps reveal reveal-d2" tabindex="0" role="region" aria-label="Steps, swipe for the next one">
 
         <div class="step">
           <div class="step-frame">
@@ -1538,7 +1564,7 @@ section{position:relative}
       <h2>Built with creators<br>and the brands behind them.</h2>
       <div style="margin-top:14px"><span class="demo-tag">Illustrative examples, not customer testimonials. Real cases are published as they happen.</span></div>
     </div>
-    <div class="quote-grid">
+    <div class="quote-grid" tabindex="0" role="region" aria-label="Creator stories, swipe for more">
       <div class="vreel reveal">
         <div class="vr-frame" role="button" tabindex="0" aria-label="Play Maya's review" style="background:linear-gradient(160deg,#FFE3D4,#F1A88F)">
           <video class="vr-video" src="/reviews/maya.mp4#t=0.1" muted loop playsinline preload="metadata"></video>
