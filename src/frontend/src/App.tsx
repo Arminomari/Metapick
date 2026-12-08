@@ -12,6 +12,7 @@ import { useAssignmentDetail } from '@/hooks/api';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoginPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/auth/AuthPages';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { WelcomePage } from '@/pages/auth/WelcomePage';
 import { TikTokCallbackPage } from '@/pages/auth/TikTokCallbackPage';
 import { TikTokSigninPage } from '@/pages/auth/TikTokSigninPage';
 import { TermsPage, PrivacyPage } from '@/pages/LegalPages';
@@ -110,8 +111,8 @@ export default function App() {
         <VersionGuard />
         <Routes>
           {/* Public landing — the VYRLE marketing site */}
-          {/* The app has no marketing page: straight to sign-in, or home if signed in. */}
-          <Route path="/" element={isNativeApp ? <GuestOnly><Navigate to="/login" replace /></GuestOnly> : <VyrleFrame src="/vyrle.html" title="VYRLE" />} />
+          {/* The app has no marketing page: its own welcome screen, or home if signed in. */}
+          <Route path="/" element={isNativeApp ? <GuestOnly><WelcomePage /></GuestOnly> : <VyrleFrame src="/vyrle.html" title="VYRLE" />} />
           <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

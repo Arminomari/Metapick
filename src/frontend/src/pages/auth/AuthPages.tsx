@@ -5,6 +5,7 @@ import { useLogin } from '@/hooks/api';
 import { useAuthStore } from '@/stores/authStore';
 import { postLoginPath, takeSessionExpired } from '@/lib/session';
 import { useTitle } from '@/lib/title';
+import { isNativeApp } from '@/lib/native';
 import api from '@/lib/api';
 import { SocialButtons, useEmailEnabled } from '@/components/auth/SocialButtons';
 import {
@@ -64,6 +65,11 @@ export function AuthShell({ children, wide, className }: { children: ReactNode; 
         </aside>
 
         <main className="auth-main" style={{ position: 'relative' }}>
+          {isNativeApp && (
+            <Link to="/" className="auth-native-back" aria-label={t('Tillbaka')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </Link>
+          )}
           <div style={{ position: 'absolute', top: 16, right: 18, zIndex: 5 }}><LangSwitcher /></div>
           <div className={`card${wide ? ' auth-card-lg' : ''}${className ? ` ${className}` : ''}`}>
             <div className="auth-lockup"><Star fill="#0B0F17" /> VYRLE</div>
